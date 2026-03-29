@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surprise My - เซอร์ไพรส์สุดกวนใจ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;500;700&family=Prompt:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: #0f172a;
+            min-height: 100vh;
+            overflow: hidden;
+            margin: 0;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bg-gradient {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%);
+            z-index: -1;
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(20px);
+            border-radius: 2.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .step-hidden { display: none; }
+
+        .btn-fancy {
+            background: linear-gradient(45deg, #f472b6, #8b5cf6);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .btn-fancy:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(244, 114, 182, 0.4);
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .star {
+            position: fixed;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0.5;
+            animation: twinkle var(--duration) infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        #patience-bar {
+            width: 0%;
+            height: 100%;
+            background: #f472b6;
+            transition: width 0.2s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-gradient"></div>
+
+    <div class="max-w-md w-full z-10 p-4">
+        
+        <!-- Step 1: Greeting -->
+        <div id="step-1" class="glass-card p-10 text-center space-y-8 animate-in fade-in duration-700">
+            <div class="floating text-6xl">✨</div>
+            <div class="space-y-2">
+                <h1 class="text-3xl font-bold">สวัสดีครับคุณ <span class="text-pink-400">คนเก่ง</span></h1>
+                <p class="text-slate-400">ผมมีเซอร์ไพรส์เล็กๆ มาฝาก <br>แต่ต้องใช้ความพยายามนิดนึงนะ</p>
+            </div>
+            <button onclick="nextStep(2)" class="btn-fancy w-full py-4 rounded-2xl font-bold text-lg">
+                ไหนดูหน่อยสิครับ
+            </button>
+        </div>
+
+        <!-- Step 2: Patience Test -->
+        <div id="step-2" class="step-hidden glass-card p-10 text-center space-y-8">
+            <h2 class="text-2xl font-bold">ยืนยันความตั้งใจ</h2>
+            <p class="text-slate-400 text-sm">กดปุ่มหัวใจ 20 ครั้ง เพื่อพิสูจน์ว่าอยากดูจริงๆ</p>
+            
+            <div class="relative py-4">
+                <div class="h-4 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="patience-bar"></div>
+                </div>
+                <p id="count-display" class="mt-2 text-pink-400 font-bold">0 / 20</p>
+            </div>
+
+            <button id="tap-btn" onclick="handleTap()" class="bg-white/10 hover:bg-white/20 w-32 h-32 rounded-full text-5xl transition-transform active:scale-90 border border-white/10">
+                ❤️
+            </button>
+            <p id="tap-msg" class="text-xs text-slate-500 italic">กดเบาๆ นะครับ เดี๋ยวหน้าจอพัง</p>
+        </div>
+
+        <!-- Step 3: Random Compliments -->
+        <div id="step-3" class="step-hidden glass-card p-10 text-center space-y-6">
+            <h2 class="text-xl font-bold text-pink-300">รับคำชมก่อนเข้าชมงาน</h2>
+            <div id="compliment-box" class="h-32 flex items-center justify-center p-4 bg-white/5 rounded-2xl italic text-lg text-slate-200">
+                กดปุ่มข้างล่างเพื่อสุ่มคำชมครับ
+            </div>
+            <button onclick="generateCompliment()" class="text-sm text-pink-400 hover:underline">สุ่มคำชมใหม่</button>
+            <button onclick="nextStep(4)" class="btn-fancy w-full py-4 rounded-2xl font-bold">
+                ชมพอแล้ว ไปต่อเถอะ
+            </button>
+        </div>
+
+        <!-- Step 4: The Final Gift -->
+        <div id="step-4" class="step-hidden text-center space-y-8 animate-in zoom-in duration-500">
+            <div class="glass-card p-4 inline-block mb-4 border-2 border-pink-500/50">
+                <span class="text-pink-400 font-bold">ยินดีด้วย! คุณคือผู้ถูกเลือก</span>
+            </div>
+            <div id="gift-box" onclick="revealFinal()" class="cursor-pointer floating hover:scale-110 transition-transform">
+                <div class="text-[140px] drop-shadow-[0_0_40px_rgba(244,114,182,0.4)]">🎁</div>
+            </div>
+            <p class="text-slate-400">จิ้มที่กล่องเบาๆ นะครับคุณเจ้าของ...</p>
+        </div>
+
+        <!-- Step 5: Real Reveal -->
+        <div id="step-5" class="step-hidden glass-card p-8 text-center space-y-6 max-h-[85vh] overflow-y-auto custom-scrollbar">
+            <div class="text-5xl">🎊</div>
+            <h2 class="text-3xl font-bold bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">
+                Surprise!
+            </h2>
+            <div class="space-y-4">
+                <p class="text-slate-300 leading-relaxed">
+                    ขอบคุณที่อุตส่าห์กดเข้ามาจนถึงด่านสุดท้ายนะครับ <br>
+                    จริงๆ แล้วเซอร์ไพรส์ก็คือ... <br>
+                    <span class="text-2xl font-bold text-pink-400">"วันนี้คุณดูดีจังเลยนะ"</span> <br>
+                    (ถึงปกติจะดูแปลกๆ บ้างก็เถอะ หยอกๆ ครับ)
+                </p>
+                
+                <div class="grid grid-cols-2 gap-2 mt-6">
+                    <div class="rounded-xl overflow-hidden h-32 bg-slate-800">
+                        <img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&q=80&w=300" class="w-full h-full object-cover opacity-80 hover:opacity-100 transition">
+                    </div>
+                    <div class="rounded-xl overflow-hidden h-32 bg-slate-800">
+                        <img src="https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&q=80&w=300" class="w-full h-full object-cover opacity-80 hover:opacity-100 transition">
+                    </div>
+                </div>
+
+                <div class="bg-white/5 p-4 rounded-2xl border border-white/10 text-sm text-slate-400 italic">
+                    "ดูแลตัวเองดีๆ นะครับ เป็นรอยยิ้มของโลกใบนี้ต่อไปนะ (ถึงโลกจะอยากพักบ้างก็ตาม)"
+                </div>
+            </div>
+            <button onclick="location.reload()" class="text-slate-500 text-xs py-4">ปิดหน้าต่างนี้และไปใช้ชีวิตครับ</button>
+        </div>
+
+    </div>
+
+    <script>
+        // สร้างดวงดาวพื้นหลัง
+        function createStars() {
+            for (let i = 0; i < 50; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 3 + 'px';
+                star.style.width = size;
+                star.style.height = size;
+                star.style.left = Math.random() * 100 + 'vw';
+                star.style.top = Math.random() * 100 + 'vh';
+                star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+                document.body.appendChild(star);
+            }
+        }
+        createStars();
+
+        let tapCount = 0;
+        const compliments = [
+            "คุณเป็นคนที่ตั้งใจกดปุ่มได้เท่มากครับ",
+            "วันนี้คุณดูเหมือนคนที่กำลังจะได้เงินล้านเลย (ฝันเอานะ)",
+            "ความอดทนของคุณสูงพอๆ กับความสวย/หล่อเลยครับ",
+            "คุณเป็นคนมีสไตล์นะ แม้จะโดนผมแกงอยู่ก็ตาม",
+            "ว้าว! นิ้วมือคุณเรียวงามมากตอนกดเมื่อกี้",
+            "คุณคือตำนานที่ยังมีลมหายใจ... และยังกดไม่หยุด"
+        ];
+
+        function handleTap() {
+            tapCount++;
+            const bar = document.getElementById('patience-bar');
+            const display = document.getElementById('count-display');
+            const btn = document.getElementById('tap-btn');
+            
+            const progress = (tapCount / 20) * 100;
+            bar.style.width = progress + '%';
+            display.innerText = `${tapCount} / 20`;
+            
+            // Effect
+            btn.style.transform = `scale(${1 + tapCount * 0.02})`;
+            
+            if (tapCount >= 20) {
+                setTimeout(() => nextStep(3), 300);
+            }
+        }
+
+        function generateCompliment() {
+            const box = document.getElementById('compliment-box');
+            box.innerText = compliments[Math.floor(Math.random() * compliments.length)];
+            box.style.animation = 'none';
+            box.offsetHeight; // trigger reflow
+            box.style.animation = 'fadeIn 0.5s';
+        }
+
+        function nextStep(num) {
+            document.querySelectorAll('[id^="step-"]').forEach(s => s.classList.add('step-hidden'));
+            document.getElementById(`step-${num}`).classList.remove('step-hidden');
+            
+            if (num === 4) {
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#f472b6', '#ffffff']
+                });
+            }
+        }
+
+        function revealFinal() {
+            const gift = document.getElementById('gift-box');
+            gift.style.transform = "scale(0) rotate(720deg)";
+            gift.style.opacity = "0";
+            
+            setTimeout(() => {
+                nextStep(5);
+                const end = Date.now() + 2000;
+                (function frame() {
+                    confetti({
+                        particleCount: 2,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 },
+                        colors: ['#f472b6', '#8b5cf6']
+                    });
+                    confetti({
+                        particleCount: 2,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 },
+                        colors: ['#f472b6', '#8b5cf6']
+                    });
+                    if (Date.now() < end) requestAnimationFrame(frame);
+                }());
+            }, 500);
+        }
+    </script>
+</body>
+</html>
